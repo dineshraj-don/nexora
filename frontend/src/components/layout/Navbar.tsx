@@ -19,6 +19,7 @@ import { useTheme } from '../../context/ThemeContext';
 import { useCart } from '../../context/CartContext';
 import { useWishlist } from '../../context/WishlistContext';
 import { useShop } from '../../context/ShopContext';
+import { useAuth } from '../../context/AuthContext';
 import { MobileMenu } from './MobileMenu';
 
 export const Navbar: React.FC = () => {
@@ -26,6 +27,7 @@ export const Navbar: React.FC = () => {
   const { itemCount, openDrawer } = useCart();
   const { count: wishlistCount } = useWishlist();
   const { openSearch, compareIds } = useShop();
+  const { user, profile, isAdmin, signOut } = useAuth();
   const navigate = useNavigate();
 
   const [isMegaOpen, setIsMegaOpen] = useState(false);
@@ -238,10 +240,49 @@ export const Navbar: React.FC = () => {
                     className="absolute right-0 top-full mt-3 w-56 rounded-2xl bg-surface border border-line shadow-xl p-2"
                   >
                     <div className="px-3 py-2.5 border-b border-line">
-                      <p className="font-display text-sm font-bold text-ink">Guest Explorer</p>
-                      <p className="text-[11px] text-ink-secondary">Saved locally in your browser</p>
+                      <p className="font-display text-sm font-bold text-ink truncate">
+                        {user ? profile?.full_name || user.email : 'Guest Explorer'}
+                      </p>
+                      <p className="text-[11px] text-ink-secondary truncate">
+                        {user ? (isAdmin ? 'Admin · Supabase Auth' : 'Signed in · Supabase') : 'Sign in to sync orders'}
+                      </p>
                     </div>
                     <div className="py-1">
+                      {user ? (
+                        <>
+                          <Link
+                            to="/account"
+                            onClick={() => setIsAccountOpen(false)}
+                            className="block rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-muted"
+                          >
+                            My Account & Orders
+                          </Link>
+                          <Link
+                            to="/checkout"
+                            onClick={() => setIsAccountOpen(false)}
+                            className="block rounded-xl px-3 py-2 text-xs font-semibold text-ink hover:bg-surface-muted"
+                          >
+                            Checkout
+                          </Link>
+                          {isAdmin && (
+                            <Link
+                              to="/admin"
+                              onClick={() => setIsAccountOpen(false)}
+                              className="block rounded-xl px-3 py-2 text-xs font-bold text-[#7357FF] hover:bg-surface-muted"
+                            >
+                              Admin Dashboard
+                            </Link>
+                          )}
+                        </>
+                      ) : (
+                        <Link
+                          to="/auth"
+                          onClick={() => setIsAccountOpen(false)}
+                          className="block rounded-xl px-3 py-2 text-xs font-bold text-[#7357FF] hover:bg-surface-muted"
+                        >
+                          Sign In / Register
+                        </Link>
+                      )}
                       <Link
                         to="/wishlist"
                         onClick={() => setIsAccountOpen(false)}
@@ -263,6 +304,18 @@ export const Navbar: React.FC = () => {
                       >
                         Shopping Bag ({itemCount})
                       </Link>
+                      {user && (
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setIsAccountOpen(false);
+                            signOut();
+                          }}
+                          className="w-full text-left rounded-xl px-3 py-2 text-xs font-semibold text-[#FF7043] hover:bg-surface-muted cursor-pointer"
+                        >
+                          Sign Out
+                        </button>
+                      )}
                     </div>
                   </motion.div>
                 )}

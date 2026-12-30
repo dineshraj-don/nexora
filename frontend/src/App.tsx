@@ -3,6 +3,7 @@ import { BrowserRouter, Route, Routes, useLocation } from 'react-router-dom';
 import { MotionConfig } from 'framer-motion';
 import { ThemeProvider } from './context/ThemeContext';
 import { ToastProvider } from './context/ToastContext';
+import { AuthProvider } from './context/AuthContext';
 import { CartProvider } from './context/CartContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { ShopProvider } from './context/ShopContext';
@@ -14,12 +15,17 @@ import { SearchOverlay } from './components/shopping/SearchOverlay';
 import { ToastContainer } from './components/shopping/Toast';
 import { ProductQuickView } from './components/products/ProductQuickView';
 import { CompareBar } from './components/products/CompareBar';
+import { ProtectedRoute } from './components/auth/ProtectedRoute';
 import { Home } from './pages/Home';
 import { Shop } from './pages/Shop';
 import { ProductDetails } from './pages/ProductDetails';
 import { Cart } from './pages/Cart';
 import { Wishlist } from './pages/Wishlist';
 import { Compare } from './pages/Compare';
+import { Auth } from './pages/Auth';
+import { Account } from './pages/Account';
+import { Checkout } from './pages/Checkout';
+import { Admin } from './pages/Admin';
 import { NotFound } from './pages/NotFound';
 
 const ScrollToTop: React.FC = () => {
@@ -44,6 +50,31 @@ const AppShell: React.FC = () => {
           <Route path="/cart" element={<Cart />} />
           <Route path="/wishlist" element={<Wishlist />} />
           <Route path="/compare" element={<Compare />} />
+          <Route path="/auth" element={<Auth />} />
+          <Route
+            path="/account"
+            element={
+              <ProtectedRoute>
+                <Account />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/checkout"
+            element={
+              <ProtectedRoute>
+                <Checkout />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute requireAdmin>
+                <Admin />
+              </ProtectedRoute>
+            }
+          />
           <Route path="*" element={<NotFound />} />
         </Routes>
       </main>
@@ -64,15 +95,17 @@ export function App() {
     <MotionConfig reducedMotion="user">
       <ThemeProvider>
         <ToastProvider>
-          <CartProvider>
-            <WishlistProvider>
-              <ShopProvider>
-                <BrowserRouter>
-                  <AppShell />
-                </BrowserRouter>
-              </ShopProvider>
-            </WishlistProvider>
-          </CartProvider>
+          <AuthProvider>
+            <CartProvider>
+              <WishlistProvider>
+                <ShopProvider>
+                  <BrowserRouter>
+                    <AppShell />
+                  </BrowserRouter>
+                </ShopProvider>
+              </WishlistProvider>
+            </CartProvider>
+          </AuthProvider>
         </ToastProvider>
       </ThemeProvider>
     </MotionConfig>

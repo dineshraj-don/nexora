@@ -9,6 +9,28 @@ export function formatCurrency(amount: number): string {
   }).format(amount);
 }
 
+/**
+ * Format integer paise (PostgreSQL storage unit) as INR currency.
+ * Example: 149900 -> "₹1,499"
+ */
+export function formatPaise(paise: number): string {
+  const rupees = paise / 100;
+  return new Intl.NumberFormat('en-IN', {
+    style: 'currency',
+    currency: 'INR',
+    minimumFractionDigits: rupees % 1 === 0 ? 0 : 2,
+    maximumFractionDigits: 2,
+  }).format(rupees);
+}
+
+export function rupeesToPaise(rupees: number): number {
+  return Math.round(rupees * 100);
+}
+
+export function paiseToRupees(paise: number): number {
+  return Math.round(paise) / 100;
+}
+
 export function getDiscountPercent(price: number, originalPrice: number): number {
   if (originalPrice <= price) return 0;
   return Math.round(((originalPrice - price) / originalPrice) * 100);

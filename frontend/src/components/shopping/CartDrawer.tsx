@@ -235,7 +235,7 @@ export const CartDrawer: React.FC = () => {
                     View Bag
                   </Link>
                   <Link
-                    to="/cart?checkout=demo"
+                    to="/checkout"
                     onClick={closeDrawer}
                     className="inline-flex items-center justify-center gap-1.5 rounded-full bg-[#22223B] dark:bg-[#7357FF] px-4 py-3 text-sm font-bold text-white hover:opacity-90 transition-opacity"
                   >
