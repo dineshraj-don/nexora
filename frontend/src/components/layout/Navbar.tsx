@@ -264,15 +264,13 @@ export const Navbar: React.FC = () => {
                           >
                             Checkout
                           </Link>
-                          {isAdmin && (
-                            <Link
-                              to="/admin"
-                              onClick={() => setIsAccountOpen(false)}
-                              className="block rounded-xl px-3 py-2 text-xs font-bold text-[#7357FF] hover:bg-surface-muted"
-                            >
-                              Admin Dashboard
-                            </Link>
-                          )}
+                          <Link
+                            to="/admin"
+                            onClick={() => setIsAccountOpen(false)}
+                            className="block rounded-xl px-3 py-2 text-xs font-bold text-[#7357FF] hover:bg-surface-muted"
+                          >
+                            {isAdmin ? 'Admin Dashboard' : 'Admin Dashboard (Setup)'}
+                          </Link>
                         </>
                       ) : (
                         <Link

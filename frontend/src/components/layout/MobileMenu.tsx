@@ -65,6 +65,9 @@ export const MobileMenu: React.FC<MobileMenuProps> = ({ isOpen, onClose }) => {
                   { label: 'Wishlist & Collections', to: '/wishlist' },
                   { label: 'Compare Products', to: '/compare' },
                   { label: 'Shopping Bag', to: '/cart' },
+                  { label: 'Checkout', to: '/checkout' },
+                  { label: 'My Account & Orders', to: '/account' },
+                  { label: 'Admin Dashboard', to: '/admin' },
                 ].map((item) => (
                   <Link
                     key={item.to}

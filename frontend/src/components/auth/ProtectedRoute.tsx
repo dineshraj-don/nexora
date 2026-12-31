@@ -54,21 +54,38 @@ export const ProtectedRoute: React.FC<ProtectedRouteProps> = ({
 
   if (requireAdmin && !isAdmin) {
     return (
-      <div className="mx-auto max-w-2xl px-4 py-20 text-center">
+      <div className="mx-auto max-w-2xl px-4 py-16 text-center space-y-5">
         <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-3xl bg-[#FF789A]/20 text-[#C93A62]">
           <ShieldAlert className="h-8 w-8" />
         </div>
-        <h1 className="mt-5 font-display text-3xl font-extrabold text-ink">Admin Access Required</h1>
-        <p className="mt-2 text-sm text-ink-secondary">
-          Your account does not have the <code className="rounded bg-surface-muted px-1.5 py-0.5">admin</code> role in{' '}
-          <code className="rounded bg-surface-muted px-1.5 py-0.5">public.user_roles</code>. Roles can only be granted server-side via SQL or service role.
+        <h1 className="font-display text-3xl font-extrabold text-ink">Admin Access Required</h1>
+        <p className="text-sm text-ink-secondary leading-relaxed">
+          Your account (<strong className="text-ink">{user.email}</strong>) does not have the{' '}
+          <code className="rounded bg-surface-muted px-1.5 py-0.5">admin</code> role yet.
+          For security, customers cannot grant themselves admin access — run this once in your{' '}
+          <strong>Supabase SQL Editor</strong>:
         </p>
-        <Link
-          to="/account"
-          className="mt-6 inline-flex rounded-full bg-[#22223B] dark:bg-[#7357FF] px-6 py-3 text-sm font-bold text-white"
-        >
-          Go to My Account
-        </Link>
+        <pre className="text-left overflow-x-auto rounded-2xl bg-[#22223B] text-[#78DCC2] p-4 text-xs leading-relaxed">
+{`INSERT INTO public.user_roles (user_id, role)
+SELECT id, 'admin' FROM auth.users
+WHERE email = '${user.email}'
+ON CONFLICT (user_id, role) DO NOTHING;`}
+        </pre>
+        <div className="flex flex-wrap justify-center gap-3 pt-2">
+          <button
+            type="button"
+            onClick={() => window.location.reload()}
+            className="rounded-full bg-[#7357FF] px-6 py-3 text-sm font-bold text-white cursor-pointer"
+          >
+            I Ran the SQL — Refresh
+          </button>
+          <Link
+            to="/account"
+            className="rounded-full border border-line bg-surface px-6 py-3 text-sm font-bold text-ink"
+          >
+            Go to My Account
+          </Link>
+        </div>
       </div>
     );
   }
