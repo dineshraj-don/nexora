@@ -55,6 +55,7 @@ import type {
   ReviewRow,
 } from '../types/database';
 import { formatPaise, rupeesToPaise } from '../utils/format';
+import { getDemoOrders, updateDemoOrderStatus } from '../utils/demoOrders';
 
 type AdminTab =
   | 'overview'
@@ -127,11 +128,22 @@ export const Admin: React.FC = () => {
         fetchAllReturnsAdmin(),
         fetchAllCustomersAdmin(),
       ]);
-      setStats(s);
+      const demoOrds = getDemoOrders();
+      const mergedOrders = [...demoOrds, ...o].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      const demoPaidRevenue = demoOrds
+        .filter((d) => d.payment_status === 'paid')
+        .reduce((sum, d) => sum + Number(d.total_paise ?? 0), 0);
+      setStats({
+        ...s,
+        totalOrders: s.totalOrders + demoOrds.length,
+        revenuePaise: s.revenuePaise + demoPaidRevenue,
+      });
       setProducts(p);
       setCategories(c);
       setBrands(b);
-      setOrders(o);
+      setOrders(mergedOrders);
       setCoupons(cp);
       setReviews(r);
       setReturnsList(rt);
@@ -429,7 +441,10 @@ export const Admin: React.FC = () => {
               <select
                 value={o.status}
                 onChange={async (e) => {
-                  await updateOrderStatusAdmin(o.id, e.target.value as OrderRow['status']);
+                  const nextStatus = e.target.value as OrderRow['status'];
+                  if (!updateDemoOrderStatus(o.id, nextStatus)) {
+                    await updateOrderStatusAdmin(o.id, nextStatus);
+                  }
                   showToast('Order status updated.', 'success');
                   loadAll();
                 }}

@@ -29,6 +29,11 @@ import {
 import { uploadImage } from '../services/storage';
 import type { AddressRow, NotificationRow, OrderRow } from '../types/database';
 import { formatPaise } from '../utils/format';
+import {
+  getDemoNotifications,
+  getDemoOrders,
+  markDemoNotificationRead,
+} from '../utils/demoOrders';
 
 export const Account: React.FC = () => {
   const { user, profile, isAdmin, signOut, refreshProfile } = useAuth();
@@ -67,9 +72,17 @@ export const Account: React.FC = () => {
         fetchMyOrders(user.id),
         fetchMyNotifications(user.id),
       ]);
+      const demoOrds = getDemoOrders(user.id);
+      const demoNotifs = getDemoNotifications(user.id);
+      const mergedOrders = [...demoOrds, ...ords].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
+      const mergedNotifs = [...demoNotifs, ...notifs].sort(
+        (a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime()
+      );
       setAddresses(addrs);
-      setOrders(ords);
-      setNotifications(notifs);
+      setOrders(mergedOrders);
+      setNotifications(mergedNotifs);
     } catch (err) {
       showToast(err instanceof Error ? err.message : 'Failed to load account data', 'warning');
     } finally {
@@ -399,7 +412,9 @@ export const Account: React.FC = () => {
                 key={n.id}
                 onClick={async () => {
                   if (!n.is_read) {
-                    await markNotificationRead(n.id);
+                    if (!markDemoNotificationRead(n.id)) {
+                      await markNotificationRead(n.id);
+                    }
                     loadData();
                   }
                 }}

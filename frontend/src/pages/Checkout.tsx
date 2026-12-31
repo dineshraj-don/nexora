@@ -24,8 +24,9 @@ import {
   processSimulatedPayment,
   type CreateOrderResult,
 } from '../services/orders';
-import type { AddressRow } from '../types/database';
+import type { AddressRow, OrderRow } from '../types/database';
 import { formatCurrency, formatPaise } from '../utils/format';
+import { saveDemoNotification, saveDemoOrder } from '../utils/demoOrders';
 
 type SimPaymentMethod = 'upi' | 'card' | 'cod';
 
@@ -187,9 +188,89 @@ export const Checkout: React.FC = () => {
 
     try {
       if (isLocalLearningOrder) {
-        // Pure client-side learning simulation
+        // Pure client-side learning simulation — persist to localStorage so Order History & Admin update
         await new Promise((r) => setTimeout(r, 450));
         setSimTxnId(txn);
+        const nowIso = new Date().toISOString();
+        const selectedAddr = addresses.find((a) => a.id === selectedAddressId);
+        const demoOrder: OrderRow = {
+          id: createdOrder.order_id,
+          order_number: createdOrder.order_number,
+          user_id: user?.id ?? 'guest',
+          shipping_address_snapshot: selectedAddr
+            ? {
+                label: selectedAddr.label,
+                recipient_name: selectedAddr.recipient_name,
+                phone: selectedAddr.phone,
+                line1: selectedAddr.line1,
+                line2: selectedAddr.line2,
+                city: selectedAddr.city,
+                state: selectedAddr.state,
+                postal_code: selectedAddr.postal_code,
+                country: selectedAddr.country,
+              }
+            : {},
+          status: outcome === 'success' ? 'confirmed' : 'pending',
+          payment_status: outcome === 'success' ? 'paid' : 'failed',
+          coupon_code: couponCode.trim() || null,
+          subtotal_paise: createdOrder.subtotal_paise,
+          discount_paise: createdOrder.discount_paise,
+          shipping_paise: createdOrder.shipping_paise,
+          tax_paise: 0,
+          total_paise: createdOrder.total_paise,
+          currency: 'INR',
+          created_at: nowIso,
+          profiles: user ? { full_name: selectedAddr?.recipient_name ?? '', email: user.email ?? '' } : null,
+          order_items: resolvedCartItems.map(({ item, product }, idx) => {
+            const unitPaise = Math.round(product.price * 80) * 100;
+            return {
+              id: `${createdOrder.order_id}-item-${idx}`,
+              order_id: createdOrder.order_id,
+              product_id: product.id,
+              product_name_snapshot: product.name,
+              product_sku_snapshot: `NX-${product.id.toUpperCase()}`,
+              product_image_snapshot: product.image,
+              selected_color: item.selectedColor ?? null,
+              selected_size: item.selectedSize ?? null,
+              unit_price_paise: unitPaise,
+              quantity: item.quantity,
+              line_total_paise: unitPaise * item.quantity,
+            };
+          }),
+          payments: [
+            {
+              id: createdOrder.payment_id,
+              order_id: createdOrder.order_id,
+              provider: 'simulated',
+              is_simulation: true,
+              amount_paise: createdOrder.total_paise,
+              currency: 'INR',
+              status: outcome === 'success' ? 'succeeded' : 'failed',
+              provider_payment_id: txn,
+              failure_reason: outcome === 'failure' ? 'Simulated payment failure (learning test)' : null,
+              created_at: nowIso,
+            },
+          ],
+        };
+
+        saveDemoOrder(demoOrder);
+        saveDemoNotification({
+          id: `demo-notif-${Date.now()}`,
+          user_id: user?.id ?? 'guest',
+          title:
+            outcome === 'success'
+              ? `Order Placed: ${createdOrder.order_number} (Demo)`
+              : `Payment Failed: ${createdOrder.order_number} (Demo)`,
+          message:
+            outcome === 'success'
+              ? `Simulated ${paymentMethod.toUpperCase()} payment succeeded (${txn}). Learning purpose only — no real money charged.`
+              : 'Simulated payment failed. You can retry checkout anytime.',
+          type: 'order',
+          is_read: false,
+          action_url: '/account',
+          created_at: nowIso,
+        });
+
         setPaymentState(outcome === 'success' ? 'succeeded' : 'failed');
         if (outcome === 'success') {
           clearCart();
